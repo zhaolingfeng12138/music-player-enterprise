@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.leth.playmanageserver.mapper.BizAlbumMapper">
+    <select id="selectPage" resultType="com.leth.playmanageserver.entity.BizAlbum">
+        SELECT id, name, singer_id, introduce, cover_url, release_date, created_at, updated_at, is_deleted
+        FROM biz_album
+        WHERE is_deleted = 0
+        <if test="singerId != null">
+            AND singer_id = #{singerId}
+        </if>
+        <if test="keyword != null and keyword != ''">
+            AND name LIKE CONCAT('%', #{keyword}, '%')
+        </if>
+        ORDER BY id DESC
+    </select>
+
+    <select id="selectById" resultType="com.leth.playmanageserver.entity.BizAlbum">
+        SELECT id, name, singer_id, introduce, cover_url, release_date, created_at, updated_at, is_deleted
+        FROM biz_album
+        WHERE id = #{id} AND is_deleted = 0
+    </select>
+
+    <insert id="insertAlbum" parameterType="com.leth.playmanageserver.entity.BizAlbum" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO biz_album (name, singer_id, introduce, cover_url, release_date)
+        VALUES (#{name}, #{singerId}, #{introduce}, #{coverUrl}, #{releaseDate})
+    </insert>
+
+    <update id="updateAlbum" parameterType="com.leth.playmanageserver.entity.BizAlbum">
+        UPDATE biz_album
+        <set>
+            <if test="name != null">name = #{name},</if>
+            <if test="singerId != null">singer_id = #{singerId},</if>
+            <if test="introduce != null">introduce = #{introduce},</if>
+            <if test="coverUrl != null">cover_url = #{coverUrl},</if>
+            <if test="releaseDate != null">release_date = #{releaseDate},</if>
+        </set>
+        WHERE id = #{id} AND is_deleted = 0
+    </update>
+
+    <update id="softDeleteById">
+        UPDATE biz_album SET is_deleted = 1 WHERE id = #{id} AND is_deleted = 0
+    </update>
+</mapper>

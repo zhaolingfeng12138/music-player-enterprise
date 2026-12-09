@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.leth.playmanageserver.mapper.SysAdminMapper">
+    <select id="findByAccount" resultType="com.leth.playmanageserver.entity.SysAdmin">
+        SELECT id, account, password, nickname, role, status, last_login_at, created_at, updated_at, is_deleted
+        FROM sys_admin
+        WHERE account = #{account} AND is_deleted = 0
+        LIMIT 1
+    </select>
+
+    <update id="updateLastLogin">
+        UPDATE sys_admin SET last_login_at = NOW() WHERE id = #{id}
+    </update>
+</mapper>

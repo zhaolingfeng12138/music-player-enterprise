@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.leth.playmanageserver.mapper.BizPlaylistMapper">
+    <select id="selectByUserId" resultType="com.leth.playmanageserver.entity.BizPlaylist">
+        SELECT id, user_id, title, description, cover_url, is_public, created_at, updated_at, is_deleted
+        FROM biz_playlist
+        WHERE user_id = #{userId} AND is_deleted = 0
+        ORDER BY id DESC
+    </select>
+
+    <select id="selectById" resultType="com.leth.playmanageserver.entity.BizPlaylist">
+        SELECT id, user_id, title, description, cover_url, is_public, created_at, updated_at, is_deleted
+        FROM biz_playlist
+        WHERE id = #{id} AND is_deleted = 0
+    </select>
+
+    <insert id="insertPlaylist" parameterType="com.leth.playmanageserver.entity.BizPlaylist" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO biz_playlist (user_id, title, description, cover_url, is_public)
+        VALUES (#{userId}, #{title}, #{description}, #{coverUrl}, #{isPublic})
+    </insert>
+
+    <insert id="addMusicToPlaylist">
+        INSERT IGNORE INTO biz_playlist_music (playlist_id, music_id)
+        VALUES (#{playlistId}, #{musicId})
+    </insert>
+
+    <delete id="removeMusicFromPlaylist">
+        DELETE FROM biz_playlist_music WHERE playlist_id = #{playlistId} AND music_id = #{musicId}
+    </delete>
+
+    <select id="selectPlaylistMusics" resultType="com.leth.playmanageserver.vo.MusicVO">
+        SELECT m.id, m.name, m.singer_id, s.name AS singer_name,
+               m.album_id, a.name AS album_name, m.cover_url, m.audio_url,
+               m.lyric_text, m.duration_sec, m.play_count, m.status, m.created_at
+        FROM biz_playlist_music pm
+        INNER JOIN biz_music m ON pm.music_id = m.id AND m.is_deleted = 0
+        LEFT JOIN biz_singer s ON m.singer_id = s.id AND s.is_deleted = 0
+        LEFT JOIN biz_album a ON m.album_id = a.id AND a.is_deleted = 0
+        WHERE pm.playlist_id = #{playlistId}
+        ORDER BY pm.id DESC
+    </select>
+
+    <insert id="addFavorite">
+        INSERT IGNORE INTO biz_user_favorite (user_id, music_id) VALUES (#{userId}, #{musicId})
+    </insert>
+
+    <delete id="removeFavorite">
+        DELETE FROM biz_user_favorite WHERE user_id = #{userId} AND music_id = #{musicId}
+    </delete>
+
+    <select id="selectFavorites" resultType="com.leth.playmanageserver.vo.MusicVO">
+        SELECT m.id, m.name, m.singer_id, s.name AS singer_name,
+               m.album_id, a.name AS album_name, m.cover_url, m.audio_url,
+               m.lyric_text, m.duration_sec, m.play_count, m.status, m.created_at
+        FROM biz_user_favorite f
+        INNER JOIN biz_music m ON f.music_id = m.id AND m.is_deleted = 0
+        LEFT JOIN biz_singer s ON m.singer_id = s.id AND s.is_deleted = 0
+        LEFT JOIN biz_album a ON m.album_id = a.id AND a.is_deleted = 0
+        WHERE f.user_id = #{userId}
+        ORDER BY f.id DESC
+    </select>
+
+    <select id="selectPlayHistory" resultType="com.leth.playmanageserver.vo.MusicVO">
+        SELECT m.id, m.name, m.singer_id, s.name AS singer_name,
+               m.album_id, a.name AS album_name, m.cover_url, m.audio_url,
+               m.lyric_text, m.duration_sec, m.play_count, m.status, MAX(h.played_at) AS created_at
+        FROM biz_play_history h
+        INNER JOIN biz_music m ON h.music_id = m.id AND m.is_deleted = 0
+        LEFT JOIN biz_singer s ON m.singer_id = s.id AND s.is_deleted = 0
+        LEFT JOIN biz_album a ON m.album_id = a.id AND a.is_deleted = 0
+        WHERE h.user_id = #{userId}
+        GROUP BY m.id
+        ORDER BY created_at DESC
+        LIMIT #{limit}
+    </select>
+</mapper>

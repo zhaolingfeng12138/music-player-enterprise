@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.leth.playmanageserver.mapper.SysUserMapper">
+    <select id="findByAccount" resultType="com.leth.playmanageserver.entity.SysUser">
+        SELECT id, account, password, nickname, phone, avatar_url, status, created_at, updated_at, is_deleted
+        FROM sys_user
+        WHERE account = #{account} AND is_deleted = 0
+        LIMIT 1
+    </select>
+
+    <insert id="insertUser" parameterType="com.leth.playmanageserver.entity.SysUser" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sys_user (account, password, nickname, phone, avatar_url, status)
+        VALUES (#{account}, #{password}, #{nickname}, #{phone}, #{avatarUrl}, #{status})
+    </insert>
+</mapper>

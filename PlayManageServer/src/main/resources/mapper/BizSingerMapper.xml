@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.leth.playmanageserver.mapper.BizSingerMapper">
+    <select id="selectPage" resultType="com.leth.playmanageserver.entity.BizSinger">
+        SELECT id, name, introduce, avatar_url, region, created_at, updated_at, is_deleted
+        FROM biz_singer
+        WHERE is_deleted = 0
+        <if test="keyword != null and keyword != ''">
+            AND name LIKE CONCAT('%', #{keyword}, '%')
+        </if>
+        ORDER BY id DESC
+    </select>
+
+    <select id="selectById" resultType="com.leth.playmanageserver.entity.BizSinger">
+        SELECT id, name, introduce, avatar_url, region, created_at, updated_at, is_deleted
+        FROM biz_singer
+        WHERE id = #{id} AND is_deleted = 0
+    </select>
+
+    <insert id="insertSinger" parameterType="com.leth.playmanageserver.entity.BizSinger" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO biz_singer (name, introduce, avatar_url, region)
+        VALUES (#{name}, #{introduce}, #{avatarUrl}, #{region})
+    </insert>
+
+    <update id="updateSinger" parameterType="com.leth.playmanageserver.entity.BizSinger">
+        UPDATE biz_singer
+        <set>
+            <if test="name != null">name = #{name},</if>
+            <if test="introduce != null">introduce = #{introduce},</if>
+            <if test="avatarUrl != null">avatar_url = #{avatarUrl},</if>
+            <if test="region != null">region = #{region},</if>
+        </set>
+        WHERE id = #{id} AND is_deleted = 0
+    </update>
+
+    <update id="softDeleteById">
+        UPDATE biz_singer SET is_deleted = 1 WHERE id = #{id} AND is_deleted = 0
+    </update>
+</mapper>

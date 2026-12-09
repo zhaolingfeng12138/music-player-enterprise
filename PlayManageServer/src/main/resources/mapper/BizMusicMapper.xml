@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.leth.playmanageserver.mapper.BizMusicMapper">
+
+    <sql id="MusicSelectColumns">
+        m.id, m.name, m.singer_id, s.name AS singer_name,
+        m.album_id, a.name AS album_name,
+        m.cover_url, m.audio_url, m.lyric_text,
+        m.duration_sec, m.play_count, m.status, m.created_at
+    </sql>
+
+    <select id="selectPage" resultType="com.leth.playmanageserver.vo.MusicVO">
+        SELECT <include refid="MusicSelectColumns"/>
+        FROM biz_music m
+        LEFT JOIN biz_singer s ON m.singer_id = s.id AND s.is_deleted = 0
+        LEFT JOIN biz_album a ON m.album_id = a.id AND a.is_deleted = 0
+        WHERE m.is_deleted = 0
+        <if test="status != null">
+            AND m.status = #{status}
+        </if>
+        <if test="keyword != null and keyword != ''">
+            AND (
+                m.name LIKE CONCAT('%', #{keyword}, '%')
+                OR s.name LIKE CONCAT('%', #{keyword}, '%')
+                OR a.name LIKE CONCAT('%', #{keyword}, '%')
+            )
+        </if>
+        ORDER BY m.id DESC
+    </select>
+
+    <select id="selectHotTop" resultType="com.leth.playmanageserver.vo.MusicVO">
+        SELECT <include refid="MusicSelectColumns"/>
+        FROM biz_music m
+        LEFT JOIN biz_singer s ON m.singer_id = s.id AND s.is_deleted = 0
+        LEFT JOIN biz_album a ON m.album_id = a.id AND a.is_deleted = 0
+        WHERE m.is_deleted = 0 AND m.status = 1
+        ORDER BY m.play_count DESC, m.id DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="selectDetailById" resultType="com.leth.playmanageserver.vo.MusicVO">
+        SELECT <include refid="MusicSelectColumns"/>
+        FROM biz_music m
+        LEFT JOIN biz_singer s ON m.singer_id = s.id AND s.is_deleted = 0
+        LEFT JOIN biz_album a ON m.album_id = a.id AND a.is_deleted = 0
+        WHERE m.id = #{id} AND m.is_deleted = 0
+    </select>
+
+    <insert id="insertMusic" parameterType="com.leth.playmanageserver.entity.BizMusic" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO biz_music (name, singer_id, album_id, cover_url, audio_url, lyric_text, duration_sec, status)
+        VALUES (#{name}, #{singerId}, #{albumId}, #{coverUrl}, #{audioUrl}, #{lyricText}, #{durationSec}, 1)
+    </insert>
+
+    <update id="updateMusic" parameterType="com.leth.playmanageserver.entity.BizMusic">
+        UPDATE biz_music
+        <set>
+            <if test="name != null">name = #{name},</if>
+            <if test="singerId != null">singer_id = #{singerId},</if>
+            <if test="albumId != null">album_id = #{albumId},</if>
+            <if test="coverUrl != null">cover_url = #{coverUrl},</if>
+            <if test="audioUrl != null">audio_url = #{audioUrl},</if>
+            <if test="lyricText != null">lyric_text = #{lyricText},</if>
+            <if test="durationSec != null">duration_sec = #{durationSec},</if>
+            <if test="status != null">status = #{status},</if>
+        </set>
+        WHERE id = #{id} AND is_deleted = 0
+    </update>
+
+    <update id="softDeleteById">
+        UPDATE biz_music SET is_deleted = 1 WHERE id = #{id} AND is_deleted = 0
+    </update>
+
+    <update id="incrementPlayCount">
+        UPDATE biz_music SET play_count = play_count + 1 WHERE id = #{id} AND is_deleted = 0
+    </update>
+
+    <insert id="insertPlayHistory">
+        INSERT INTO biz_play_history (user_id, music_id) VALUES (#{userId}, #{musicId})
+    </insert>
+</mapper>
